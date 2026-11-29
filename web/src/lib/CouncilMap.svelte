@@ -6,8 +6,8 @@
   let { races, onpick }: { races: Race[]; onpick: (county: string) => void } = $props()
 
   const W = 420, H = 560
-  let geo = $state<{ towns: any[]; path: any; countyB: string; townB: string; comp: string } | null>(null)
-  let townsOf = $state<Record<string, string[]>>({})
+  let geo = $state.raw<{ towns: any[]; path: any; countyB: string; townB: string; comp: string } | null>(null)
+  let townsOf = $state.raw<Record<string, string[]>>({})
   Promise.all([
     import('taiwan-atlas/towns-mercator-10t.json'),
     fetch('data/council-towns.json').then(r => r.json()),

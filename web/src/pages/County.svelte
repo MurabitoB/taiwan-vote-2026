@@ -3,6 +3,8 @@
   import MediaTable from '$lib/MediaTable.svelte'
   import TrendChart from '$lib/TrendChart.svelte'
   import SeatBar from '$lib/SeatBar.svelte'
+  import CountyMap from '$lib/CountyMap.svelte'
+  import { tick } from 'svelte'
   import { SOURCES, fmt, pct, partyShort, tally, councilKind, type Results } from '$lib/data'
 
   let { data, county }: { data: Results; county: string } = $props()
@@ -14,6 +16,11 @@
   const mediaSrcs = $derived(SOURCES.filter(s => s === '中選會' || data.media?.[county]?.cands.some(c => c.votes[s] !== undefined)))
   let kind = $state<'全部' | '區域' | '平地原住民' | '山地原住民'>('全部')
   const kinds = $derived(['全部', ...new Set(districts.map(d => councilKind(d.id)))] as typeof kind[])
+  async function toDistrict(id: string) {
+    kind = '全部'
+    await tick()
+    document.getElementById(`d-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
   const shown = $derived(kind === '全部' ? districts : districts.filter(d => councilKind(d.id) === kind))
 </script>
 
@@ -28,7 +35,12 @@
       </p>
     {/if}
 
-    <div class="mt-6 grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <section class="mt-6">
+      <h3 class="rule-1 pt-1.5 text-sm font-bold">地圖</h3>
+      <div class="mt-2 max-w-3xl"><CountyMap {county} {mayor} {districts} onDistrict={toDistrict} /></div>
+    </section>
+
+    <div class="mt-8 grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <section>
         <h3 class="rule-1 pt-1.5 text-sm font-bold">中選會最終結果</h3>
         <div class="mt-2"><CandTable race={mayor} /></div>
@@ -58,7 +70,7 @@
         {/if}
         <div class="mt-4 grid gap-x-8 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
           {#each shown as d (d.id)}
-            <div class="min-w-0">
+            <div class="min-w-0 scroll-mt-4" id="d-{d.id}">
               <h4 class="flex items-baseline justify-between gap-2 border-b border-rule pb-1">
                 <span class="text-lg font-bold">{d.label}</span>
                 <span class="text-xs text-ink-3 whitespace-nowrap">應選 {d.seats}{d.women ? `（婦女 ${d.women}）` : ''}</span>
