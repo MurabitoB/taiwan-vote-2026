@@ -6,6 +6,7 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else "https://bot.otibarum.app/vote2026"
 def get(p):
     req = urllib.request.Request(BASE + p, headers={"User-Agent": "taiwan-vote-2026-export"})
     with urllib.request.urlopen(req, timeout=120) as r: return r.read()
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "public"))
 os.makedirs("data/history", exist_ok=True)
 res = json.loads(get("/api/results"))
 rows = json.loads(get("/api/history"))
