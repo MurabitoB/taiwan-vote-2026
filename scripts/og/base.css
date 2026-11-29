@@ -1,0 +1,8 @@
+*{margin:0;box-sizing:border-box}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:#f3eee3;color:#1c1a17;font-family:'Noto Serif TC',serif;position:relative}
+body::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .32  0 0 0 .38 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.55;mix-blend-mode:multiply;z-index:9;pointer-events:none}
+.k{color:#9b2c1f;font-weight:700;letter-spacing:.18em;font-size:22px}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.r2{border-top:5px double #1c1a17}.r1{border-top:2px solid #1c1a17}
+.kmt{background:#2c4a85}.dpp{background:#2f7a45}.ind{background:#857d6e}.tpp{background:#2a8c8c}.oth{background:#b9b0a0}
