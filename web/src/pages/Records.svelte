@@ -14,7 +14,7 @@
   fetch('data/records.json').then(r => r.json()).then(x => (rf = x))
 
   const CATS = [
-    ['有罪', '刑事有罪判決', '法院曾判決有罪（含尚未確定或狀態未確認）'],
+    ['有罪', '刑事有罪判決', '法院曾判決有罪（含未定讞或狀態未確認）'],
     ['起訴中', '起訴中', '已被起訴或自訴，法院尚未判決有罪'],
     ['當選無效', '當選無效', '曾被民事判決當選無效，不是刑事紀錄'],
     ['行政罰', '行政罰', '例如酒駕行政罰，不是刑事紀錄'],
@@ -28,7 +28,7 @@
   ] as const
   const STATUS = [
     ['定讞', '判決確定，已經不能再上訴。'],
-    ['未確定', '還在上訴或審理中，之後可能改判，包括改判無罪。'],
+    ['未定讞', '已判有罪，但還在上訴中，之後可能改判，包括改判無罪。'],
     ['狀態未確認', '原網站查不到判決是否已確定，例如判決後可以上訴，但判決庫找不到上級審紀錄；有可能其實已經確定。'],
   ] as const
   const tip = (r: { type: string; status: string }) =>
@@ -173,7 +173,7 @@
           <dt class="text-xs font-bold tracking-wider text-ink-3">判決狀態</dt>
           {#each STATUS as [k, d]}<dd class="mt-1 leading-6"><b class="mr-1">［{k}］</b><span class="text-ink-2">{d}</span></dd>{/each}
         </div>
-        <p class="text-xs leading-6 text-ink-3 sm:col-span-2">每筆案件標示為［類型・狀態］，例如［有罪・未確定］＝法院已判有罪，但還在上訴中。定讞也不一定等於「前科」（例如緩刑期滿未撤銷，刑的宣告失效），個案請點「判決」看判決書。</p>
+        <p class="text-xs leading-6 text-ink-3 sm:col-span-2">每筆案件標示為［類型・狀態］，例如［有罪・未定讞］＝法院已判有罪，但還在上訴中。起訴中的案件還沒有判決，所以不標狀態。定讞也不一定等於「前科」（例如緩刑期滿未撤銷，刑的宣告失效），個案請點「判決」看判決書。</p>
       </dl>
 
       <ul class="mt-3">
@@ -192,7 +192,7 @@
               <ul class="mt-1 space-y-0.5 text-sm">
                 {#each p.records as r}
                   <li class="flex gap-2 leading-6">
-                    <span class="shrink-0 cursor-help text-xs leading-6 {r.type === '有罪' ? 'text-ink' : 'text-ink-3'}" title={tip(r)}>［{r.type}・{r.status}］</span>
+                    <span class="shrink-0 cursor-help text-xs leading-6 {r.type === '有罪' ? 'text-ink' : 'text-ink-3'}" title={tip(r)}>［{r.type}{r.type === '起訴中' || r.status === r.type ? '' : `・${r.status}`}］</span>
                     <span class="min-w-0 text-ink-2">{r.offense}{#if r.url}　<a href={r.url} target="_blank" rel="noopener" class="text-xs">判決</a>{/if}</span>
                   </li>
                 {/each}
@@ -211,7 +211,7 @@
       <ul class="mt-1 list-disc pl-5">
         <li>參選人紀錄取自<a href={rf.source} target="_blank" rel="noopener">台灣前進「2026 台灣政治人物刑事紀錄圖鑑」</a>（{rf.license} 授權），抓取時間 {rf.fetched}；當選結果為中選會最終公告。</li>
         <li>原網站由政黨聯盟（時代力量、台灣基進、綠黨、小歐盟）依公開判決書與具名報導整理。<b>沒被列入不代表沒有紀錄</b>，收錄範圍以原網站為準。</li>
-        <li>原網站註明：列名不代表有前科，親人紀錄不等於本人紀錄。判決狀態：「定讞」是判決確定、已無法再上訴；「未確定」是還在上訴或審理中；「狀態未確認」是原網站查不到是否已確定（例如可上訴但判決庫查無上級審），可能其實已經確定。請以判決書為準。</li>
+        <li>原網站註明：列名不代表有前科，親人紀錄不等於本人紀錄。判決狀態：「定讞」是判決確定、已無法再上訴；「未定讞」是已判有罪但還在上訴中；「狀態未確認」是原網站查不到是否已確定（例如可上訴但判決庫查無上級審），可能其實已經確定。請以判決書為準。</li>
         <li>「當選無效」為民事判決，「行政罰」不是刑事處罰，兩者都不是前科。</li>
         <li>對照程式：<a href="https://github.com/MurabitoB/taiwan-vote-2026/blob/main/scripts/records.py">scripts/records.py</a>・<a href="data/records.json">對照結果 JSON</a>。</li>
       </ul>

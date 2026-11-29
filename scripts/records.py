@@ -18,7 +18,7 @@ def status(s):
     if s.startswith("行政罰"): return "行政罰"
     if s.startswith("已確定"): return "定讞"
     if s.startswith("終局未確認"): return "狀態未確認"
-    return "未確定"
+    return "未定讞"
 
 out, missing = [], []
 for p in people:
