@@ -265,7 +265,7 @@ async function load(){
     const lr = data.lastRun && !data.lastRun.startsWith('0001') ? new Date(data.lastRun) : null;
     const mayors = (data.results||[]).filter(r=>r.kind==='mayor');
     const c = mayors.reduce((a,r)=>a+r.counted,0), s = mayors.reduce((a,r)=>a+r.stations,0);
-    $('#upd').textContent = `全國投票所 ${fmt(c)} / ${fmt(s)}（${s?(c/s*100).toFixed(1):0}%）· 最終快照 ${lr?lr.toLocaleString('zh-TW',{hour12:false}):'-'}`;
+    $('#upd').textContent = `全國投票所 ${fmt(c)} / ${fmt(s)}（${s?(c/s*100).toFixed(1):0}%）· 開票完成 ${esc((data.countEnd||'').slice(0,16).replace(/-/g,'/'))}（中選會最後一次票數變動）· 當選公告資料時間 ${esc(data.cecFinal||'-')}`;
     render();
   }catch(e){ $('#upd').textContent = '更新失敗，稍後重試'; }
 }

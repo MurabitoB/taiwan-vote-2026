@@ -7,8 +7,11 @@ def get(p):
     with urllib.request.urlopen(req, timeout=120) as r: return r.read()
 os.makedirs("data/history", exist_ok=True)
 res = json.loads(get("/api/results"))
-json.dump(res, open("data/results.json", "w"), ensure_ascii=False, separators=(",", ":"))
 rows = json.loads(get("/api/history"))
+# 開票完成時間 = 中選會最後一次票數變動（臺北時間）
+res["countEnd"] = max(r["time"] for r in rows if r["source"] == "中選會")
+res["cecFinal"] = max(r["updated"] for r in res["results"])  # 中選會頁面的資料時間（含當選註記）
+json.dump(res, open("data/results.json", "w"), ensure_ascii=False, separators=(",", ":"))
 by = collections.defaultdict(list)
 for r in rows: by[r["race"]].append(r)
 for rid, rs in by.items():
