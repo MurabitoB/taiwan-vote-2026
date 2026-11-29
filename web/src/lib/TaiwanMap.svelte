@@ -23,11 +23,17 @@
     const b = box.getBoundingClientRect()
     hover = name; tip = { x: e.clientX - b.left, y: e.clientY - b.top }
   }
+  let touch = false
+  function tap(e: MouseEvent, name: string) {
+    // 觸控：第一次點顯示說明，再點一次才開啟縣市頁
+    if (touch && hover !== name) { move(e as PointerEvent, name); return }
+    onpick(name)
+  }
   const hr = $derived(hover ? byCounty[hover] : null)
   const hw = $derived(hr ? hr.cands.find(c => c.elected) ?? hr.cands[0] : null)
 </script>
 
-<div class="relative" bind:this={box}>
+<div class="relative" bind:this={box} onpointerdown={(e) => (touch = e.pointerType !== 'mouse')} role="presentation">
   <svg viewBox="0 0 {W} {H}" class="w-full h-auto" role="img" aria-label="各縣市首長當選人政黨地圖">
     <defs>
       <!-- 網點：模擬報紙印刷的半色調 -->
@@ -42,9 +48,9 @@
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <g role="button" tabindex="0" aria-label="{name}：{w ? `${w.name}（${partyShort(w.party)}）當選` : ''}"
         class="cursor-pointer outline-none"
-        onclick={() => onpick(name)}
+        onclick={(e) => tap(e, name)}
         onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && onpick(name)}
-        onpointermove={(e) => move(e, name)} onpointerleave={() => (hover = null)}>
+        onpointermove={(e) => e.pointerType === 'mouse' && move(e, name)} onpointerleave={(e) => e.pointerType === 'mouse' && (hover = null)}>
         <path d={path(f)} fill={w ? partyColor(w.party) : 'var(--hair)'} opacity={hover && hover !== name ? .55 : 1} />
         <path d={path(f)} fill="url(#dots)" />
       </g>

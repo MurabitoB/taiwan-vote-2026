@@ -49,10 +49,12 @@
   let hover = $state<string | null>(null)
   let tip = $state({ x: 0, y: 0 })
   let box = $state<HTMLDivElement>()
+  let touch = false
+  function show(e: MouseEvent, k: string) { const b = box!.getBoundingClientRect(); hover = k; tip = { x: e.clientX - b.left, y: e.clientY - b.top } }
   const hr = $derived(hover ? byTown.get(hover) ?? [] : [])
 </script>
 
-<div class="relative" bind:this={box}>
+<div class="relative" bind:this={box} onpointerdown={(e) => (touch = e.pointerType !== 'mouse')} role="presentation">
   {#if !geo}
     <div class="grid aspect-[3/4] place-items-center text-sm text-ink-3">地圖載入中…</div>
   {:else}
@@ -69,9 +71,9 @@
         {@const k = `${county}|${f.properties.TOWNNAME}`}
         {@const rs = byTown.get(k)}
         {@const fl = fill(rs)}
-        <g role="button" tabindex="-1" class="cursor-pointer outline-none" onclick={() => onpick(county)} onkeydown={() => {}}
-          onpointermove={(e) => { const b = box!.getBoundingClientRect(); hover = k; tip = { x: e.clientX - b.left, y: e.clientY - b.top } }}
-          onpointerleave={() => (hover = null)}>
+        <g role="button" tabindex="-1" class="cursor-pointer outline-none" onclick={(e) => { if (touch && hover !== k) { show(e, k); return } onpick(county) }} onkeydown={() => {}}
+          onpointermove={(e) => e.pointerType === 'mouse' && show(e, k)}
+          onpointerleave={(e) => e.pointerType === 'mouse' && (hover = null)}>
           <path d={g.path(f)} fill="var(--paper)" />
           <path d={g.path(f)} fill={fl.color} opacity={hover && hr.length && rs && !rs.some(r => hr.includes(r)) ? fl.op * .5 : fl.op} />
           <path d={g.path(f)} fill="url(#dots2)" />

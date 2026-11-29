@@ -29,7 +29,7 @@
         <div class="mb-2 flex gap-1 text-sm" role="tablist" aria-label="地圖">
           {#each [['mayor', '縣市長'], ['council', '縣市議員']] as [k, t]}
             <button role="tab" aria-selected={mapMode === k} onclick={() => (mapMode = k as typeof mapMode)}
-              class="px-2.5 py-0.5 border {mapMode === k ? 'border-rule bg-ink text-paper' : 'border-hair text-ink-2 hover:border-rule'}">{t}</button>
+              class="min-h-9 px-3.5 py-1 border {mapMode === k ? 'border-rule bg-ink text-paper' : 'border-hair text-ink-2 hover:border-rule'}">{t}</button>
           {/each}
         </div>
         {#if mapMode === 'mayor'}
