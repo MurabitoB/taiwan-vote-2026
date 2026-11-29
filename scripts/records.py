@@ -16,7 +16,9 @@ idx = {(r["county"], sq(c["name"])): (r, c) for r in results for c in r["cands"]
 
 def status(s):
     if s.startswith("行政罰"): return "行政罰"
-    return "確定" if s.startswith("已確定") else "未確定"
+    if s.startswith("已確定"): return "確定"
+    if s.startswith("終局未確認"): return "狀態未確認"
+    return "未確定"
 
 out, missing = [], []
 for p in people:
