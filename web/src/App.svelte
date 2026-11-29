@@ -1,6 +1,7 @@
 <script lang="ts">
   import Home from './pages/Home.svelte'
   import County from './pages/County.svelte'
+  import Report from './pages/Report.svelte'
   import { COUNTY_ORDER, loadResults, type Results } from '$lib/data'
 
   let data = $state<Results | null>(null)
@@ -44,9 +45,10 @@
     <div class="rule-2"></div>
     <nav class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule py-1.5 text-sm" aria-label="縣市">
       <a href="#/" class="no-underline {route ? 'text-ink-2' : 'font-bold'}">總覽</a>
+      <a href="#/媒體分析" class="no-underline {route === '媒體分析' ? 'font-bold' : 'text-ink-2'}">媒體開票分析</a>
       <label class="flex items-center gap-2">
         <span class="text-ink-3">縣市</span>
-        <select class="border border-hair bg-paper px-2 py-0.5 text-ink" value={route}
+        <select class="border border-hair bg-paper px-2 py-0.5 text-ink" value={COUNTY_ORDER.includes(route) ? route : ''}
           onchange={(e) => go((e.currentTarget as HTMLSelectElement).value)}>
           <option value="">— 選擇縣市 —</option>
           {#each COUNTY_ORDER as c}<option value={c}>{c}</option>{/each}
@@ -63,6 +65,8 @@
       <p>資料載入失敗：{err}</p>
     {:else if !data}
       <p class="text-ink-3">載入中…</p>
+    {:else if route === '媒體分析'}
+      <Report {go} />
     {:else if route}
       <County {data} county={route} />
     {:else}

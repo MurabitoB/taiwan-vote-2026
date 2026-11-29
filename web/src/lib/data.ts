@@ -63,3 +63,28 @@ export const fullParty = (short: string) => PARTY.find(([, s]) => s === short)?.
 export function councilKind(id: string) {
   return id.startsWith('T2') ? '平地原住民' : id.startsWith('T3') ? '山地原住民' : '區域'
 }
+
+export const SRC_COLOR: Record<string, string> = {
+  '中選會': 'var(--s-cec)', TVBS: 'var(--s-tvbs)', '三立': 'var(--s-set)', '東森': 'var(--s-ettv)', '華視': 'var(--s-cts)',
+}
+export type SrcStat = {
+  n: number; reach50: string | null; reach90: string | null; reach99: string | null
+  regs: number; maxReg: { t: string; name: string; from: number; to: number; d: number } | null; regVotes: number
+  over: number; worstOver: { t: string; name: string; votes: number; final: number; pct: number } | null
+  flips: number; wrongLead: boolean; wrongFrom: string | null; wrongTo: string | null; lockedAt: string | null
+  last: string; lastTop2: number; finalDev: Record<string, number>; finalDevPct: number; curve: [string, number][]
+}
+export type Report = {
+  generated: string; start: string; end: string; sources: string[]
+  counties: Record<string, { label: string; winner: string; runnerUp: string; finalTop2: number; validTotal: number; cecDone: string | null; src: Record<string, SrcStat>; same: Record<string, number> }>
+  agg: Record<string, { counties: number; regs: number; regVotes: number; over: number; wrongLead: number; flips: number; exact: number; medianDevPct: number | null }>
+}
+export async function loadReport(): Promise<Report> {
+  return (await fetch('data/report.json', { cache: 'no-cache' })).json()
+}
+/** 'HH:MM' on election night -> minutes since 12:00 of election day (after midnight wraps) */
+export function nightMin(s: string | null): number | null {
+  if (!s) return null
+  const [h, m] = s.replace('<', '').split(':').map(Number)
+  return (h < 12 ? h + 24 : h) * 60 + m - 12 * 60
+}
