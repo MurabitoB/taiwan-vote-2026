@@ -6,6 +6,16 @@
   let { go }: { go: (c: string) => void } = $props()
   let r = $state<Report | null>(null)
   loadReport().then(x => (r = x))
+  type XC = {
+    source: string; repo: string
+    channels: { id: string; name: string; kind: 'screen' | 'api'; counties: number; d50: number | null; n50: number; d90: number | null; n90: number; last: string }[]
+    early: Record<string, { cec: Record<string, number>; ch: Record<string, Record<string, number>> }>
+    method: { theirs: string; ours: string; points: number; samePct: number; medDiffPct: number | null; medLagMin: number | null }[]
+    names: Record<string, string>
+  }
+  let xc = $state<XC | null>(null)
+  fetch('data/crosscheck.json').then(x => x.json()).then(x => (xc = x)).catch(() => {})
+  const EARLY = [['30', '16:30'], ['60', '17:00'], ['90', '17:30'], ['109', '17:49']]
 
   const SRCS = ['中選會', 'TVBS', '三立', '東森', '華視']
   const TV = SRCS.slice(1)
@@ -194,6 +204,90 @@
       <p class="mt-1 text-xs text-ink-3">圖：圓點為各台在該縣市最後一次數字變動的時間，黑色直線為中選會全部投票所開完的時間。</p>
     </section>
 
+
+    <!-- 六、交叉比對 -->
+    {#if xc}
+      {@const scr = xc.channels.filter(c => c.kind === 'screen' && c.n50 >= 5).sort((a, b) => (a.d50 ?? 0) - (b.d50 ?? 0))}
+      {@const api = xc.channels.filter(c => c.kind === 'api')}
+      {@const tp = xc.early['臺北市']}
+      <section class="mt-10">
+        <h3 class="rule-2 pt-2 text-xl font-black">六、交叉比對：各家電視台的開票畫面</h3>
+        <p class="mt-2 leading-8 text-ink-2">
+          <a href={xc.source} target="_blank" rel="noopener">開票畫面觀測站</a>（tally.observe.tw）在開票夜同時錄下 12 路電視直播，用 AI 每 5 秒讀一次畫面上的票數，從 16:00 開始記錄。
+          這批資料補上了我們沒有的兩段：<b class="text-ink">17:49 以前的開票前段</b>，以及<b class="text-ink">民視、中天、台視、中視、公視等我們沒抓到的台</b>。
+        </p>
+
+        <h4 class="mt-6 font-bold">開票前段：中選會還沒有數字時，電視台已經報到四成</h4>
+        <p class="mt-1 text-sm leading-7 text-ink-2">以臺北市為例，各來源「主要兩位候選人票數 ÷ 中選會最終票數」：</p>
+        <div class="overflow-x-auto">
+          <table class="num mt-2 w-full min-w-[480px] border-collapse text-sm">
+            <thead><tr class="border-b border-rule text-xs text-ink-3"><th class="py-1 text-left font-medium">來源</th>{#each EARLY as [, t]}<th class="text-right font-medium">{t}</th>{/each}</tr></thead>
+            <tbody>
+              <tr class="border-b border-hair font-bold"><td class="py-1.5">中選會</td>{#each EARLY as [k]}<td class="text-right">{tp.cec[k].toFixed(1)}%</td>{/each}</tr>
+              {#each Object.entries(tp.ch).filter(([id]) => id !== 'setn').sort((a, b) => b[1]['60'] - a[1]['60']) as [id, v]}
+                <tr class="border-b border-hair"><td class="py-1.5">{xc.names[id]}</td>
+                  {#each EARLY as [k]}<td class="text-right" style="background:color-mix(in oklab, var(--accent) {Math.min(60, v[k])}%, transparent)">{v[k].toFixed(1)}%</td>{/each}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-1 text-xs text-ink-3">公視、客家、原視在中選會有數字前都是 0，之後的進度也幾乎與中選會同步，看起來這三台播出的是中選會的數字。</p>
+
+        <h4 class="mt-6 font-bold">各台達到開出 50%、90% 的時間（與中選會相比，22 縣市中位數）</h4>
+        <div class="overflow-x-auto">
+          <table class="num mt-2 w-full min-w-[480px] border-collapse text-sm">
+            <thead><tr class="border-b border-rule text-xs text-ink-3"><th class="py-1 text-left font-medium">來源</th><th class="text-right font-medium">開出 50%</th><th class="text-right font-medium">開出 90%</th></tr></thead>
+            <tbody>
+              {#each scr as c}
+                <tr class="border-b border-hair">
+                  <td class="py-1.5">{c.name}<span class="ml-1 text-[11px] text-ink-3">畫面</span></td>
+                  <td class="text-right">{lagTxt(c.d50)}</td>
+                  <td class="text-right">{c.n90 >= 3 ? lagTxt(c.d90) : '–'}<span class="ml-1 text-[11px] text-ink-3">（{c.n90} 縣市）</span></td>
+                </tr>
+              {/each}
+              {#each api as c}
+                <tr class="border-b border-hair text-ink-2">
+                  <td class="py-1.5">{c.name}<span class="ml-1 text-[11px] text-ink-3">API</span></td>
+                  <td class="text-right">{lagTxt(c.d50)}</td>
+                  <td class="text-right">{c.n90 >= 3 ? lagTxt(c.d90) : '–'}<span class="ml-1 text-[11px] text-ink-3">（{c.n90} 縣市）</span></td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-1 text-xs text-ink-3">觀測站的畫面擷取到 20:56 為止，之後還沒到 90% 的縣市不列入，所以 90% 欄的縣市數較少。數字以觀測站的中選會紀錄為準。</p>
+
+        <h4 class="mt-6 font-bold">兩套紀錄互相驗證</h4>
+        <p class="mt-1 text-sm leading-7 text-ink-2">
+          同一個來源、同一分鐘，比較觀測站與本站的數字。東森、華視兩邊都是抓聯合新聞網的 API，結果幾乎完全一致，代表兩套抓取程式都沒有漏抓或抓錯。
+          電視畫面和新聞網站 API 的數字則只有約一半時間相同；畫面通常比網站<b class="text-ink">早 1 到 4 分鐘</b>出現同樣的數字。
+        </p>
+        <div class="overflow-x-auto">
+          <table class="num mt-2 w-full min-w-[560px] border-collapse text-sm">
+            <thead><tr class="border-b border-rule text-xs text-ink-3">
+              <th class="py-1 text-left font-medium">觀測站</th><th class="text-left font-medium">本站</th><th class="text-right font-medium">比對點</th>
+              <th class="text-right font-medium">完全相同</th><th class="text-right font-medium">畫面領先網站</th>
+            </tr></thead>
+            <tbody>
+              {#each xc.method as m}
+                <tr class="border-b border-hair">
+                  <td class="py-1.5">{m.theirs}</td><td>{m.ours}（{m.ours === '東森' || m.ours === '華視' ? '聯合新聞網' : '自由時報'}）</td>
+                  <td class="text-right">{fmt(m.points)}</td><td class="text-right">{m.samePct.toFixed(1)}%</td>
+                  <td class="text-right">{m.medLagMin === null ? '–' : m.medLagMin < 0 ? `${(-m.medLagMin).toFixed(1)} 分` : `落後 ${m.medLagMin.toFixed(1)} 分`}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-1 text-xs text-ink-3">「畫面領先網站」：本站每筆數字，在觀測站的紀錄裡最早出現的時間差（中位數）。本站每 30 秒抓一次，本身就有最多半分鐘的誤差。</p>
+        <p class="mt-3 text-xs leading-6 text-ink-3">
+          限制：觀測站公開的時間軸已清洗為每台每分鐘一筆，並<b>刪除了比前一筆少的票數</b>，因此第二節的「倒退」無法用這份資料重現；畫面數字為 AI 辨識，未經人工逐筆複核。
+          本站只發布由觀測站資料計算出的統計，不轉載其原始資料。資料來源：<a href={xc.source} target="_blank" rel="noopener">開票畫面觀測站</a>（<a href={xc.repo} target="_blank" rel="noopener">GitHub</a>，MIT 授權）。
+        </p>
+      </section>
+    {/if}
+
     <!-- 方法 -->
     <section class="rule-1 mt-10 pt-2 text-xs leading-6 text-ink-3">
       <h3 class="text-sm font-bold text-ink-2">資料與限制</h3>
@@ -201,7 +295,8 @@
         <li>中選會每分鐘抓取；TVBS、三立經自由時報，東森、華視經聯合新聞網，每 30 秒抓取。看到的延遲或停更也可能來自轉載的網站，不一定是電視台本身。</li>
         <li>紀錄從 {r.start} 開始，最前面一個多小時沒有資料。電視台只有縣市長的數字。</li>
         <li>開出比例只計算最終前兩名，因為電視台通常不計小黨候選人。</li>
-        <li>原始資料：<a href="data/report.json">分析結果 JSON</a>・<a href="data/history-mayor.csv">縣市長開票過程 CSV</a>。計算程式：<a href="https://github.com/MurabitoB/taiwan-vote-2026/blob/main/scripts/analyze.py">scripts/analyze.py</a>。</li>
+        <li>第六節使用開票畫面觀測站的公開資料，計算程式為 <a href="https://github.com/MurabitoB/taiwan-vote-2026/blob/main/scripts/crosscheck.py">scripts/crosscheck.py</a>。</li>
+        <li>原始資料：<a href="data/report.json">分析結果 JSON</a>・<a href="data/crosscheck.json">交叉比對 JSON</a>・<a href="data/history-mayor.csv">縣市長開票過程 CSV</a>。計算程式：<a href="https://github.com/MurabitoB/taiwan-vote-2026/blob/main/scripts/analyze.py">scripts/analyze.py</a>。</li>
       </ul>
     </section>
   </article>
