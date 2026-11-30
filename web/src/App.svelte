@@ -3,6 +3,7 @@
   import County from './pages/County.svelte'
   import Report from './pages/Report.svelte'
   import Records from './pages/Records.svelte'
+  import Compare from './pages/Compare.svelte'
   import { COUNTY_ORDER, loadResults, type Results } from '$lib/data'
 
   let data = $state<Results | null>(null)
@@ -47,6 +48,7 @@
     <nav class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule py-1.5 text-sm" aria-label="縣市">
       <a href="#/" class="no-underline {route ? 'text-ink-2' : 'font-bold'}">總覽</a>
       <a href="#/媒體分析" class="no-underline {route === '媒體分析' ? 'font-bold' : 'text-ink-2'}">媒體開票分析</a>
+      <a href="#/四年對照" class="no-underline {route === '四年對照' ? 'font-bold' : 'text-ink-2'}">四年對照</a>
       <a href="#/前科對照" class="no-underline {route === '前科對照' ? 'font-bold' : 'text-ink-2'}">前科對照</a>
       <label class="flex items-center gap-2">
         <span class="text-ink-3">縣市</span>
@@ -69,6 +71,8 @@
       <p class="text-ink-3">載入中…</p>
     {:else if route === '媒體分析'}
       <Report {go} />
+    {:else if route === '四年對照'}
+      <Compare {go} />
     {:else if route === '前科對照'}
       <Records {data} {go} />
     {:else if route}

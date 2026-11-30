@@ -4,6 +4,7 @@
   import TrendChart from '$lib/TrendChart.svelte'
   import SeatBar from '$lib/SeatBar.svelte'
   import CountyMap from '$lib/CountyMap.svelte'
+  import CountyCompare from '$lib/CountyCompare.svelte'
   import { tick } from 'svelte'
   import { SOURCES, fmt, pct, partyShort, tally, councilKind, type Results } from '$lib/data'
 
@@ -56,6 +57,8 @@
       <h3 class="rule-1 pt-1.5 text-sm font-bold">開票過程：得票率走勢</h3>
       <div class="mt-2"><TrendChart race={mayor} sources={mediaSrcs} /></div>
     </section>
+
+    <CountyCompare {county} />
 
     {#if districts.length}
       <section class="rule-2 mt-10 pt-3">

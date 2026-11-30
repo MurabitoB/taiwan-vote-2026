@@ -12,6 +12,12 @@
   type RecordsFile = { source: string; license: string; author: string; fetched: string; people: Person[] }
   let rf = $state<RecordsFile | null>(null)
   fetch('data/records.json').then(r => r.json()).then(x => (rf = x))
+  // 全體 2022 當選、2026 再選議員者的連任數 / 人數（四年對照）
+  let base = $state<[number, number] | null>(null)
+  fetch('data/compare.json').then(r => r.json()).then((c: { people: { status: string }[] }) => {
+    const r = c.people.filter(p => p.status === '連任' || p.status === '落選')
+    base = [r.filter(p => p.status === '連任').length, r.length]
+  }).catch(() => {})
 
   const CATS = [
     ['有罪', '刑事有罪判決', '法院曾判決有罪（含未定讞或狀態未確認）'],
@@ -113,7 +119,10 @@
           </div>
         {/each}
       </div>
-      <p class="mt-1 text-xs leading-6 text-ink-3">現任者本來就比較容易當選，這裡沒有全體現任議員的連任率可比較，所以不能據此推論選民是否在意前科。</p>
+      <p class="mt-1 text-xs leading-6 text-ink-3">
+        現任者本來就比較容易當選。{#if base}對照：2022 年當選、這次再選議員的全體 {base[1]} 人，連任率 {rate(base[0], base[1])}（見「<a href="#/四年對照">四年對照</a>」）。{/if}
+        兩邊「現任」的定義略有不同（這裡依原網站標示），而且連任與否還受選區、政黨等因素影響，不能據此直接推論選民是否在意前科。
+      </p>
     </section>
 
     <section class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
