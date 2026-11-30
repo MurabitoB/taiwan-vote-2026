@@ -27,7 +27,7 @@
   {/each}
   <path d={borders} fill="none" stroke="var(--paper)" stroke-width="1" />
   {#each fs.filter(f => flips.includes(norm(f.properties.COUNTYNAME))) as f}
-    <path d={path(f)} fill="none" stroke="var(--ink)" stroke-width="2.2" />
+    <path d={path(f)} fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round" />
   {/each}
   {#if comp}<path d={comp} fill="none" stroke="var(--ink-3)" stroke-width=".8" stroke-dasharray="3 2" />{/if}
 </svg>

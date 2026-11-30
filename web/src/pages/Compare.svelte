@@ -128,7 +128,7 @@
               <tr class="border-b border-hair">
                 <td class="py-1.5 pr-2 whitespace-nowrap"><button class="underline decoration-hair underline-offset-4" onclick={() => go(m.county)}>{m.county}</button></td>
                 {#each [m.w22, m.w26] as w}
-                  <td class="whitespace-nowrap pr-2"><span class="mr-1 inline-block size-2.5 align-middle" style="background:{partyColor(w.party)}"></span>{w.name}<span class="ml-1 text-xs text-ink-3"><span class="hidden sm:inline">{partyShort(w.party)} </span>{w.pct.toFixed(1)}%</span></td>
+                  <td class="whitespace-nowrap pr-2"><span class="mr-1 inline-block size-2.5 align-middle" style="background:{partyColor(w.party)}"></span>{w.name}<span class="ml-1 text-xs text-ink-3"><span class="hidden sm:inline">{partyShort(w.party)}&nbsp;</span>{w.pct.toFixed(1)}%</span></td>
                 {/each}
                 <td class="whitespace-nowrap pr-2 text-xs">
                   {#if m.flip && !m.same}<b class="text-accent">政黨輪替</b>{:else if m.same}連任{:else}同黨換人{/if}
